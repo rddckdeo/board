@@ -68,6 +68,49 @@
                 </c:if>
             </tbody>
         </table>
+        <%-- ===== 페이징 ===== --%>
+		<c:set var="cur" value="${boardSearchDTO.page}" />
+		<nav class="pagination">
+		    <%-- 이전 --%>
+		    <c:if test="${cur > 1}">
+		        <c:url var="prevUrl" value="/board/list">
+		            <c:param name="page" value="${cur - 1}" />
+		            <c:param name="searchType" value="${param.searchType}" />
+		            <c:param name="keyword" value="${param.keyword}" />
+		            <c:param name="sort" value="${param.sort}" />
+		        </c:url>
+		        <a href="${prevUrl}" class="page-btn">‹</a>
+		    </c:if>
+		
+		    <%-- 번호 --%>
+		    <c:forEach var="i" begin="1" end="${totalPage}">
+		        <c:url var="pageUrl" value="/board/list">
+		            <c:param name="page" value="${i}" />
+		            <c:param name="searchType" value="${param.searchType}" />
+		            <c:param name="keyword" value="${param.keyword}" />
+		            <c:param name="sort" value="${param.sort}" />
+		        </c:url>
+		        <c:choose>
+		            <c:when test="${i == cur}">
+		                <span class="page-btn active">${i}</span>
+		            </c:when>
+		            <c:otherwise>
+		                <a href="${pageUrl}" class="page-btn">${i}</a>
+		            </c:otherwise>
+		        </c:choose>
+		    </c:forEach>
+		
+		    <%-- 다음 --%>
+		    <c:if test="${cur < totalPage}">
+		        <c:url var="nextUrl" value="/board/list">
+		            <c:param name="page" value="${cur + 1}" />
+		            <c:param name="searchType" value="${param.searchType}" />
+		            <c:param name="keyword" value="${param.keyword}" />
+		            <c:param name="sort" value="${param.sort}" />
+		        </c:url>
+		        <a href="${nextUrl}" class="page-btn">›</a>
+		    </c:if>
+		</nav>
     </section>
 </main>
 

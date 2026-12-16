@@ -17,6 +17,7 @@ import board.dto.BoardDetailResponseDTO;
 import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
+import board.dto.BoardSearchDTO;
 import board.dto.CommentResponseDTO;
 import board.dto.LoginResponseDTO;
 import board.exception.BoardNotFoundException;
@@ -34,10 +35,11 @@ public class BoardController {
 		화면 이동
 	=============== */
 	@GetMapping("/list")
-	public String getList(Model model) {
+	public String getList(Model model, BoardSearchDTO search) {
 		// 게시글 조회 요청
-		List<BoardResponseDTO> list = boardService.getList();
+		List<BoardResponseDTO> list = boardService.getList(search);
 		model.addAttribute("boardList", list);
+		model.addAttribute("totalPage", boardService.getTotalPage(search));
 		return "board/list";
 	}
 	// 게시판 수정 이동

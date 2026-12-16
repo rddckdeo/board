@@ -14,7 +14,24 @@
 			created_at		
 		FROM BOARD
 		WHERE deleted_at IS NULL
-		ORDER BY created_at DESC;
+		ORDER BY
+		<choose>
+			<when test="sort == 'oldest'">
+				created_at ASC
+			</when>
+			<when test="sort == 'view'">
+				view DESC, created_at DESC
+			</when>
+			<otherwise>
+				created_at DESC			
+			</otherwise>
+		</choose>
+		LIMIT #{size} OFFSET #{offset}
+	</select>
+	
+	<select id="countTotalPage" resultType="int">
+		SELECT COUNT(*) FROM BOARD
+		WHERE deleted_at IS NULL
 	</select>
 	
 	<select id="getDetail" resultType="BoardDetailResponseDTO">

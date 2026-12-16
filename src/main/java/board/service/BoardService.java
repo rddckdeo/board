@@ -6,13 +6,14 @@ import board.dto.BoardDetailResponseDTO;
 import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
+import board.dto.BoardSearchDTO;
 import board.dto.CommentResponseDTO;
 import board.dto.LoginResponseDTO;
 
 public interface BoardService {
 	
 	// 게시판 전체 조회
-	public List<BoardResponseDTO> getList();
+	public List<BoardResponseDTO> getList(BoardSearchDTO search);
 	// 게시판 수정 조회
 	public BoardDetailResponseDTO getEdit(Long boardId, LoginResponseDTO loginUser);
 	// 게시판 상세 조회
@@ -27,5 +28,9 @@ public interface BoardService {
 	
 	// 댓글 조회
 	public List<CommentResponseDTO> getComment(Long boardId);
+	
+	// 전체 페이지 조회
+	public int getTotalPage(BoardSearchDTO search);
+	
 	
 }

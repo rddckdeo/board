@@ -10,6 +10,7 @@ import board.dto.BoardDetailResponseDTO;
 import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
+import board.dto.BoardSearchDTO;
 import board.dto.CommentResponseDTO;
 
 @Repository
@@ -18,8 +19,12 @@ public class BoardDAO {
 	@Autowired
 	private SqlSessionTemplate sqlSession;
 	// 게시판 전체 조회
-	public List<BoardResponseDTO> selectList(){
-		return sqlSession.selectList("boardDAO.getList");
+	public List<BoardResponseDTO> selectList(BoardSearchDTO search){
+		return sqlSession.selectList("boardDAO.getList", search);
+	}
+	// 게시판 전체 개수 조회
+	public int selectCountTotalPage() {
+		return sqlSession.selectOne("boardDAO.countTotalPage");
 	}
 	// 게시판 상세 조회
 	public BoardDetailResponseDTO selectDetail(Long boardId) {

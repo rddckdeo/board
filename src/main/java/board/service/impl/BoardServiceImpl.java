@@ -10,6 +10,7 @@ import board.dto.BoardDetailResponseDTO;
 import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
+import board.dto.BoardSearchDTO;
 import board.dto.CommentResponseDTO;
 import board.dto.LoginResponseDTO;
 import board.exception.BoardNotFoundException;
@@ -23,8 +24,8 @@ public class BoardServiceImpl implements BoardService{
 	BoardDAO boardDao;
 	
 	// 게시판 전체 조회
-	public List<BoardResponseDTO> getList(){
-		return boardDao.selectList();
+	public List<BoardResponseDTO> getList(BoardSearchDTO search){
+		return boardDao.selectList(search);
 	}
 	// 게시판 수정 조회
 	public BoardDetailResponseDTO getEdit(Long boardId, LoginResponseDTO loginUser){
@@ -110,7 +111,15 @@ public class BoardServiceImpl implements BoardService{
 		return 1;
 	}
 	
-	
+	// 전체 페이지 계산
+	public int getTotalPage(BoardSearchDTO search) {
+		// 전체 페이지 수
+		int totalCount = boardDao.selectCountTotalPage();
+		// (전체 페이지 수 + 사이즈(10) - 1) / 사이즈(10)
+		int totalPage = (totalCount + search.getSize() - 1) / search.getSize();
+		// 두 값중 더 큰값을 반환 [최소 1페이지]
+		return Math.max(totalPage, 1);
+	}
 	
 	
 	
