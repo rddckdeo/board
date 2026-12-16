@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="userDAO">
+	
+	<select id="getPassword" resultType="String">
+		SELECT password FROM USER WHERE login_id = #{loginId}
+	</select>
+	
+	<select id="login" resultType="LoginResponseDTO">
+		SELECT
+			user_id		,
+			login_id	,
+			email		,
+			name		,
+			birth		,
+			address		,
+			created_at	,
+			updated_at	,
+			deleted_at
+		FROM USER
+		WHERE login_id = #{loginId}
+		AND deleted_at IS NULL
+	</select>
+	
+	<!-- 회원가입 -->
+	<insert id="register">
+		INSERT INTO USER
+		(login_id, password, email, name, birth, address)
+		VALUES
+		(#{loginId}, #{password}, #{email}, #{name}, #{birth}, #{address})
+	</insert>
+	
+	<!-- 아이디 중복 체크 -->
+	<select id="checkLoginId" resultType="int">
+		SELECT COUNT(login_id) FROM USER
+		WHERE login_id = #{loginId}
+	</select>
+	<!-- 이메일 중복 체크 -->
+	<select id="checkLoginEmail" resultType="int">
+		SELECT COUNT(email) FROM USER
+		WHERE email = #{email}
+		AND deleted_at IS NULL
+	</select>
+	
+	
+	
+	
+</mapper>

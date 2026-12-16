@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="boardDAO">
+	
+	<select id="getList" resultType ="BoardResponseDTO">
+		SELECT
+			board_id		,
+			user_id			,
+			writer			,
+			title			,
+			view			,
+			created_at		
+		FROM BOARD
+		WHERE deleted_at IS NULL
+		ORDER BY created_at DESC;
+	</select>
+	
+	<select id="getDetail" resultType="BoardDetailResponseDTO">
+		SELECT
+			board_id		,
+			user_id			,
+			writer			,
+			title			,
+			content			,
+			view			,
+			created_at		,
+			updated_at		,
+			deleted_at
+		FROM BOARD
+		WHERE board_id = #{boardId}
+		AND deleted_at IS NULL;
+	</select>
+	
+	<select id="getComment" resultType="CommentResponseDTO">
+		SELECT
+			comment_id		,
+			board_id		,
+			user_id			,
+			writer			,
+			content			,
+			created_at		,
+			updated_at		,
+			deleted_at		
+		FROM COMMENT
+		WHERE board_id = #{boardId}
+		AND deleted_at IS NULL
+	</select>
+	
+	
+	<insert id="insertBoard">
+		INSERT INTO BOARD (
+				user_id		, 
+				writer		, 
+				title		, 
+				content) 
+		VALUES (
+				#{userId}	,
+				#{writer}	,
+				#{title}	,
+				#{content})
+	</insert>
+	
+	<update id="updateBoard">
+		UPDATE BOARD SET 
+			title = #{title},
+			content = #{content},
+			updated_at = NOW()
+		WHERE board_id = #{boardId}
+	</update>
+	
+	<update id="deleteBoard">
+		UPDATE BOARD SET
+			deleted_at = NOW()
+		WHERE board_id = #{boardId}
+	</update>
+	
+</mapper>

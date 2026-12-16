@@ -1,0 +1,42 @@
+package board.dao;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import board.dto.LoginRequestDTO;
+import board.dto.LoginResponseDTO;
+import board.dto.RegisterRequestDTO;
+
+@Repository
+public class UserDAO {
+	
+	@Autowired
+	private SqlSessionTemplate sqlSession;
+	
+	// 비밀번호 요청
+	public String getPassword(String loginId) {
+		return sqlSession.selectOne("userDAO.getPassword", loginId);
+	}
+	
+	// 로그인
+	public LoginResponseDTO login(LoginRequestDTO login) {
+		return sqlSession.selectOne("userDAO.login", login);
+	}
+	
+	// 회원가입
+	public int register(RegisterRequestDTO register) {
+		return sqlSession.insert("userDAO.register", register);
+	}
+	
+	// 아이디 중복 확인
+	public int checkLoginId(String loginId) {
+		return sqlSession.selectOne("userDAO.checkLoginId", loginId);
+	}
+	// 이메일 중복 확인
+	public int checkLoginEmail(String email) {
+		return sqlSession.selectOne("userDAO.checkLoginEmail", email);
+	}
+	
+	
+}
