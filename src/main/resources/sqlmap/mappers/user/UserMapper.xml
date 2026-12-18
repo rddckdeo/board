@@ -44,7 +44,14 @@
 		AND deleted_at IS NULL
 	</select>
 	
-	
+	<!-- 사용자 존재 검사 -->
+	<select id="selectUser" resultType="boolean">
+		SELECT EXISTS(
+			SELECT 1 FROM USER
+			WHERE user_id = #{userId}
+			AND deleted_at IS NULL
+		)
+	</select>
 	
 	
 </mapper>

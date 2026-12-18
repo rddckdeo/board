@@ -22,6 +22,7 @@
 	        <mvc:mapping path="/board/edit/**" />
 	        <mvc:mapping path="/board/delete/**" />
 	        <mvc:mapping path="/comment/**" />
+	        <mvc:exclude-mapping path="/comment/list" />
 	        <bean class="board.interceptor.LoginInterceptor" />
 	    </mvc:interceptor>
 	</mvc:interceptors>

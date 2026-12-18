@@ -15,8 +15,7 @@
     <section class="card">
         <h2 class="card-title">새 글 작성</h2>
 
-        <%-- 작성자는 로그인 정보(세션)에서 가져오므로 입력칸이 없어요 --%>
-        <form action="${ctx}/board/write" method="post">
+        <form id="writeForm" action="${ctx}/board/write" method="post">
             <div class="form-group">
                 <label for="title" class="form-label">제목</label>
                 <input type="text" id="title" name="title" class="form-control"
@@ -35,6 +34,25 @@
             </div>
         </form>
     </section>
+    
+    <script>
+    	const writeForm = document.getElementById("writeForm");
+    	const title = document.getElementById("title");
+    	const content = document.getElementById("content");
+    	
+    	// submit
+    	writeForm.addEventListener("submit", function(e){
+    		const titleValue = title.value.trim();
+    		const contentValue = content.value.trim();
+    		// 제목 및 내용 빈 값 확인
+	    	if(titleValue == "" || contentValue == ""){
+	    		e.preventDefault();
+	    		alert("제목 및 내용을 입력해주세요.");
+	    		return;
+	    	}
+    	})
+    </script>
+    
 </main>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>

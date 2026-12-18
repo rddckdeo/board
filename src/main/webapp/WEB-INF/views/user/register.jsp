@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>회원가입 - 게시판</title>
+    <title>유비앤티스랩_신입게시판</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common.css">
 </head>
 <body>
@@ -16,7 +16,6 @@
         <h2 class="card-title">회원가입</h2>
         <p class="card-desc">아래 정보를 입력해 주세요.</p>
 
-        <%-- TODO: 가입 실패 시 model.addAttribute("errorMsg", "메시지") 로 넘겨주세요 --%>
         <c:if test="${not empty errorMsg}">
             <div class="alert alert-error"><c:out value="${errorMsg}" /></div>
         </c:if>
@@ -219,7 +218,7 @@
 	});
 	// 이메일 변경 시 초기화
 	document.getElementById("email").addEventListener("input", function() {
-	    checkedLoginId = false;
+		checkedLoginEmail = false;
 	    document.getElementById("loginEmailMsg").textContent = "";
 	});
 	

@@ -65,5 +65,13 @@ public class UserServiceImpl implements UserService{
 		return true;
 	}
 	
+	// 사용자 검사
+	public boolean checkUser(Long userId) {
+		boolean result = userDao.selectUser(userId);
+		if(result == true) {
+			return true;
+		}
+		return false;
+	}
 	
 }

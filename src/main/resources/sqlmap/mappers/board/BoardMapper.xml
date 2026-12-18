@@ -4,6 +4,23 @@
   "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="boardDAO">
 	
+	<!-- 검색 조건 -->
+	<sql id="searchCondition">
+		<if test="keyword != null and keyword != ''">
+			<choose>
+				<when test = "searchType == 'title'">
+					AND title LIKE CONCAT('%', #{keyword}, '%')
+				</when>
+				<when test = "searchType == 'content'">
+					AND content Like CONCAT('%', #{keyword}, '%')
+				</when>
+				<otherwise>
+					AND writer LIKE CONCAT('%', #{keyword}, '%')
+				</otherwise>
+			</choose>
+		</if>
+	</sql>
+	
 	<select id="getList" resultType ="BoardResponseDTO">
 		SELECT
 			board_id		,
@@ -14,6 +31,8 @@
 			created_at		
 		FROM BOARD
 		WHERE deleted_at IS NULL
+		<!-- 검색 조건 -->
+		<include refid="searchCondition"/>
 		ORDER BY
 		<choose>
 			<when test="sort == 'oldest'">
@@ -32,6 +51,8 @@
 	<select id="countTotalPage" resultType="int">
 		SELECT COUNT(*) FROM BOARD
 		WHERE deleted_at IS NULL
+		<!-- 검색 조건 -->
+		<include refid="searchCondition"/>
 	</select>
 	
 	<select id="getDetail" resultType="BoardDetailResponseDTO">
@@ -47,24 +68,16 @@
 			deleted_at
 		FROM BOARD
 		WHERE board_id = #{boardId}
-		AND deleted_at IS NULL;
-	</select>
-	
-	<select id="getComment" resultType="CommentResponseDTO">
-		SELECT
-			comment_id		,
-			board_id		,
-			user_id			,
-			writer			,
-			content			,
-			created_at		,
-			updated_at		,
-			deleted_at		
-		FROM COMMENT
-		WHERE board_id = #{boardId}
 		AND deleted_at IS NULL
 	</select>
 	
+	<select id="selectBoard" resultType="boolean">
+		SELECT EXISTS(
+			SELECT 1 FROM BOARD
+			WHERE board_id = #{boardId}
+			AND deleted_at IS NULL
+		)
+	</select>
 	
 	<insert id="insertBoard">
 		INSERT INTO BOARD (
@@ -92,5 +105,22 @@
 			deleted_at = NOW()
 		WHERE board_id = #{boardId}
 	</update>
+	
+	<update id="updateView">
+		UPDATE BOARD 
+		SET view = view + 1
+		WHERE board_id = #{boardId}
+		AND deleted_at IS NULL
+	</update>
+	
+	<select id="existsBoardOwner" resultType="boolean">
+		SELECT EXISTS(
+			SELECT 1 FROM BOARD
+			WHERE board_id = #{boardId}
+			AND user_id = #{userId}
+			AND deleted_at IS NULL
+		)
+	</select>
+	
 	
 </mapper>

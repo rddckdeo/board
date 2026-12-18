@@ -1,6 +1,8 @@
 package board.controller;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import javax.servlet.http.HttpSession;
 
@@ -18,10 +20,11 @@ import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
 import board.dto.BoardSearchDTO;
-import board.dto.CommentResponseDTO;
 import board.dto.LoginResponseDTO;
 import board.exception.BoardNotFoundException;
+import board.exception.InvalidInputException;
 import board.exception.NoPermissionException;
+import board.exception.NoUserException;
 import board.service.BoardService;
 
 @Controller
@@ -40,6 +43,7 @@ public class BoardController {
 		List<BoardResponseDTO> list = boardService.getList(search);
 		model.addAttribute("boardList", list);
 		model.addAttribute("totalPage", boardService.getTotalPage(search));
+		model.addAttribute("totalBoard", boardService.getTotalBoard(search));
 		return "board/list";
 	}
 	// 게시판 수정 이동
@@ -67,15 +71,22 @@ public class BoardController {
 	}
 	
 	@GetMapping("/detail")
-	public String getDetail(@RequestParam("boardId") Long boardId, Model model, RedirectAttributes redirect) {
+	public String getDetail(@RequestParam("boardId") Long boardId, Model model, RedirectAttributes redirect, HttpSession session) {
+		// 세션에서 "이미 본 게시글 번호 목록"을 꺼낸다.
+		Set<Long> viewedBoards = (Set<Long>) session.getAttribute("viewedBoards");
+		// 처음 상세 페이지를 열어서 목록이 없다면 빈목록을 새로 만든다.
+		if (viewedBoards == null) {
+		    viewedBoards = new HashSet<>();
+		    // session에 조회수 목록 세션 저장
+		    session.setAttribute("viewedBoards", viewedBoards);
+		}
+		// 로그인한 사용자 정보를 꺼낸다 (비로그인이면 null → 작성자 확인 전에 null 체크 필요)
+		LoginResponseDTO loginUser = (LoginResponseDTO) session.getAttribute("loginUser");
 		try {
 			// 상세 게시글 조회 요청
-			BoardDetailResponseDTO data = boardService.getDetail(boardId);
-			// 상세 게시글 댓글 조회 요청
-			List<CommentResponseDTO> comment = boardService.getComment(boardId);
+			BoardDetailResponseDTO data = boardService.getDetail(boardId, loginUser, viewedBoards);
 			// 데이터 jsp 전달
 			model.addAttribute("board", data);
-			model.addAttribute("commentList", comment);
 			return "board/detail";
 		}catch(BoardNotFoundException e) {
 			redirect.addFlashAttribute("errorMsg", e.getMessage());
@@ -103,35 +114,54 @@ public class BoardController {
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
 		board.setUserId(loginUser.getUserId());
 		board.setWriter(loginUser.getName());
-		// 성공
-		if(boardService.createBoard(board)) {
-			return "redirect:/board/list";
+		try {
+			// 성공
+			if(boardService.createBoard(board)) {
+				return "redirect:/board/list";
+			}
+		}catch(NoUserException e) {
+			return "/board/write";
+		}catch(InvalidInputException e) {
+			return "/board/write";
+		}catch(Exception e) {
+			e.printStackTrace();
 		}
 		// 실패
 		return "/board/write";
 	}
+	
 	// 게시판 수정 메서드
 	@PostMapping("/edit")
 	public String updateBoard(BoardEditRequestDTO board, HttpSession session, RedirectAttributes redirect) {
 		// 세션 정보 추출
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
 		board.setUserId(loginUser.getUserId());
-		// 게시글 작성 성공 여부
-		int result = boardService.updateBoard(board, loginUser);
-		
-		switch(result) {
-			case 1:		// 수정 성공
+		try {
+			// 게시글 작성 성공
+			boolean result = boardService.updateBoard(board);
+			if(result) {
 				return "redirect:/board/list";
-			case 2:		// 게시글이 존재하지 않을 때
-				redirect.addFlashAttribute("errorMsg","게시글이 존재하지 않습니다.");
-				return "redirect:/board/list";
-			case 3:		// 작성자 정보가 일치하지 않을 때
-				redirect.addFlashAttribute("errorMsg","작성자 정보가 일치하지 않습니다.");
-				return "redirect:/board/detail?boardId=" + board.getBoardId();
-			case 4:		// 게시글 수정에 실패했을 경우
-				redirect.addFlashAttribute("errorMsg","게시글 수정에 실패하였습니다.");
-				return "redirect:/board/detail?boardId=" + board.getBoardId();
+			}
+		}catch(NoUserException e) {
+			// 사용자가 일치하지 않을 경우
+			redirect.addFlashAttribute("errorMsg","작성자 정보가 일치하지 않습니다.");
+			return "redirect:/board/detail?boardId=" + board.getBoardId();
+		}catch(BoardNotFoundException e) {
+			// 게시글이 존재하지 않을 경우
+			redirect.addFlashAttribute("errorMsg","게시글이 존재하지 않습니다.");
+			return "redirect:/board/list";
+		}catch(NoPermissionException e) {
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
+			return "redirect:/board/detail?boardId=" + board.getBoardId();
+		}catch(InvalidInputException e) {
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
+			return "redirect:/board/detail?boardId=" + board.getBoardId();
+		}catch(Exception e) {
+			// 이외 예외 처리
+			e.printStackTrace();
 		}
+		// 게시글 수정 실패
+		redirect.addFlashAttribute("errorMsg","게시글 수정에 실패하였습니다.");
 		return "redirect:/board/detail?boardId=" + board.getBoardId();
 	}
 	
@@ -140,22 +170,30 @@ public class BoardController {
 	public String deleteBoard(@RequestParam("boardId") Long boardId, HttpSession session, RedirectAttributes redirect) {
 		// 세션 정보 추출
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
-		
-		int result = boardService.deleteBoard(boardId, loginUser);
-		
-		switch(result) {
-			case 1:		// 수정 성공
+		try {
+			// 게시판 삭제 요청
+			boolean result = boardService.deleteBoard(boardId, loginUser.getUserId());
+			if(result) {
 				return "redirect:/board/list";
-			case 2:		// 게시글이 존재하지 않을 때
-				redirect.addFlashAttribute("errorMsg","게시글이 존재하지 않습니다.");
-				return "redirect:/board/list";
-			case 3:		// 작성자 정보가 일치하지 않을 때
-				redirect.addFlashAttribute("errorMsg","작성자 정보가 일치하지 않습니다.");
-				return "redirect:/board/detail?boardId=" + boardId;
-			case 4:		// 게시글 수정에 실패했을 경우
-				redirect.addFlashAttribute("errorMsg","게시글 수정에 실패하였습니다.");
-				return "redirect:/board/detail?boardId=" + boardId;
+			}
+		}catch(NoUserException e) {
+			// 사용자가 존재하지 않을 경우
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
+			return "redirect:/board/detail?boardId=" + boardId;
+		}catch(BoardNotFoundException e) {
+			// 게시글이 존재하지 않을 경우
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
+			return "redirect:/board/list";
+		}catch(NoPermissionException e) {
+			// 사용자 권한이 없을 경우
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
+			return "redirect:/board/detail?boardId=" + boardId;
+		}catch(Exception e) {
+			// 이외 예외 처리
+			e.printStackTrace();
 		}
+		// 게시글 삭제 실패
+		redirect.addFlashAttribute("errorMsg","게시글 삭제에 실패하였습니다.");
 		return "redirect:/board/detail?boardId=" + boardId;
 	}
 	

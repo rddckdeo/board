@@ -11,7 +11,8 @@ import board.dto.BoardEditRequestDTO;
 import board.dto.BoardRequestDTO;
 import board.dto.BoardResponseDTO;
 import board.dto.BoardSearchDTO;
-import board.dto.CommentResponseDTO;
+import board.dto.LoginResponseDTO;
+import board.dto.LoginResponseDTO;
 
 @Repository
 public class BoardDAO {
@@ -23,8 +24,8 @@ public class BoardDAO {
 		return sqlSession.selectList("boardDAO.getList", search);
 	}
 	// 게시판 전체 개수 조회
-	public int selectCountTotalPage() {
-		return sqlSession.selectOne("boardDAO.countTotalPage");
+	public int selectCountTotalPage(BoardSearchDTO search) {
+		return sqlSession.selectOne("boardDAO.countTotalPage", search);
 	}
 	// 게시판 상세 조회
 	public BoardDetailResponseDTO selectDetail(Long boardId) {
@@ -43,15 +44,20 @@ public class BoardDAO {
 		return sqlSession.update("boardDAO.deleteBoard", boardId);
 	}
 	
-	// 댓글 조회
-	public List<CommentResponseDTO> selectComment(Long boardId) {
-		return sqlSession.selectList("boardDAO.getComment", boardId);
+	// 게시글 검사
+	public boolean selectBoard(Long boardId) {
+		return sqlSession.selectOne("boardDAO.selectBoard", boardId);
 	}
 	
+	// 조회수 증가
+	public int updateView(Long boardId) {
+		return sqlSession.update("boardDAO.updateView", boardId);
+	}
 	
-	
-	
-	
+	// 게시판 권한 검사
+	public boolean existsBoardOwner(BoardEditRequestDTO board) {
+		return sqlSession.selectOne("boardDAO.existsBoardOwner", board);
+	}
 	
 	
 }

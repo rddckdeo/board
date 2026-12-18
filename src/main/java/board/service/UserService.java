@@ -17,4 +17,7 @@ public interface UserService {
 	// 중복 이메일 확인
 	public boolean checkLoginEmail(String email);
 	
+	// 사용자 검사
+	public boolean checkUser(Long userId);
+	
 }

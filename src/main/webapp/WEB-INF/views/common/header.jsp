@@ -10,7 +10,6 @@
         </a>
 
         <nav class="header-menu">
-            <%-- TODO: 세션에 저장할 로그인 정보 이름(loginUser)은 직접 정한 이름으로 바꾸세요 --%>
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
                     <span class="header-user"><c:out value="${sessionScope.loginUser.name}" />님</span>

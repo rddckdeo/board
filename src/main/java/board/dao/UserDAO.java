@@ -37,6 +37,9 @@ public class UserDAO {
 	public int checkLoginEmail(String email) {
 		return sqlSession.selectOne("userDAO.checkLoginEmail", email);
 	}
-	
+	// 사용자 검사
+	public boolean selectUser(Long userId) {
+		return sqlSession.selectOne("userDAO.selectUser", userId);
+	}
 	
 }

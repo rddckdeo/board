@@ -5,7 +5,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>게시판</title>
+    <title>유비앤티스랩_신입게시판</title>
     <link rel="stylesheet" href="${pageContext.request.contextPath}/resources/css/common.css">
 </head>
 <body>
@@ -13,7 +13,7 @@
 
 <main class="container">
     <section class="card">
-        <h2 class="card-title">전체 글<span class="count">${boardList.size()}개</span></h2>
+        <h2 class="card-title">전체 글<span class="count">${totalBoard}개</span></h2>
         <!-- 검색 및 정렬 -->
         <form action="${ctx}/board/list" method="get" class="board-toolbar">
 		    <div class="search-box">
@@ -50,7 +50,7 @@
                 <c:forEach var="board" items="${boardList}">
                     <tr>
                         <td class="col-no">${board.boardId}</td>
-                        <td>
+                        <td class="col-title">
                             <a href="${ctx}/board/detail?boardId=${board.boardId}" class="title-link">
                                 <c:out value="${board.title}" />
                             </a>
