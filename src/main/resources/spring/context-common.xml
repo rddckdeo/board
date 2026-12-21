@@ -10,7 +10,8 @@
     <context:property-placeholder location="classpath:db.properties" />
 
     <!-- Controller를 제외한 Service, DAO 등록 -->
-    <context:component-scan base-package="board">
+    <!-- [수정] base-package="board" → "app" -->
+    <context:component-scan base-package="app">
         <context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller" />
     </context:component-scan>
 
