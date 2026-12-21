@@ -4,6 +4,4 @@
        xsi:schemaLocation="http://www.springframework.org/schema/beans
                            http://www.springframework.org/schema/beans/spring-beans.xsd">
 
-    <!-- 나중에 DB 연결(DataSource), MyBatis 설정이 여기 들어가요 -->
-
 </beans>
