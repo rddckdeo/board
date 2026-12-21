@@ -27,12 +27,12 @@ public class UserController {
 	/* ============
 		화면 이동
 	============ */
-	// 로그인 화면
+	
 	@GetMapping("/login")
 	public String getLogin() {
 		return "/user/login";
 	}
-	// 회원가입 화면
+	
 	@GetMapping("/register")
 	public String getRegistry() {
 		return "/user/register";	
@@ -45,12 +45,10 @@ public class UserController {
 	@PostMapping("/login")
 	public String Login(HttpSession session, LoginRequestDTO data, Model model) {
 		LoginResponseDTO result = userService.login(data);
-		// 로그인 성공
 		if(result != null) {
 			 session.setAttribute("loginUser", result);
 			 return "redirect:/board/list";
 		}
-		// 로그인 실패
 		model.addAttribute("errorMsg", "아이디, 비밀번호를 확인해주세요");
 		return "user/login";
 	}
@@ -88,11 +86,9 @@ public class UserController {
 	@ResponseBody
 	@GetMapping("/checkLoginId")
 	public ApiResponse<Void> checkLoginId(@RequestParam("loginId") String loginId) {
-		// 중복된 아이디 검증
 		if(!userService.checkLoginId(loginId)) {
 			return new ApiResponse<>("FAILS", "이미 사용 중인 아이디입니다.", null);
 		}
-		// 중복 아이디 체크 허용
 		return new ApiResponse<>("SUCCESS", "사용 가능한 아이디입니다.", null);
 	}
 	
@@ -100,21 +96,18 @@ public class UserController {
 	@ResponseBody
 	@GetMapping("/checkLoginEmail")
 	public ApiResponse<Void> checkLoginEmail(@RequestParam("email") String email) {
-		// 중복된 이메일 검증
 		if(!userService.checkLoginEmail(email)) {
 			return new ApiResponse<>("FAILS", "이미 사용 중인 이메일이 있습니다.", null);
 		}
-		// 중복 이메일 체크 허용
 		return new ApiResponse<>("SUCCESS","사용 가능한 이메일입니다.", null);
 	}
 	
-	/*
+	/* ============
 	 * 일반 메서드
-	*/
+	============ */
 	// 입력값 검증
 	public boolean validation(RegisterRequestDTO register) {
-		// 필수 값 확인 
-		// 아이디, 비밀번호, 이름, 생일, 주소
+		// 아이디, 비밀번호, 이름, 생일, 주소, 이메일
 		String loginId = register.getLoginId();
 		String password = register.getPassword();
 		String name = register.getName();
@@ -122,6 +115,7 @@ public class UserController {
 		String address = register.getAddress(); 
 		String email = register.getEmail();
 		
+		// 필수 값 확인
 		if(isEmpty(loginId)
 				|| isEmpty(password) 
 				|| isEmpty(name)

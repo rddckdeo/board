@@ -16,9 +16,9 @@ import board.dto.LoginResponseDTO;
 
 @Repository
 public class BoardDAO {
-	// 의존성
 	@Autowired
 	private SqlSessionTemplate sqlSession;
+	
 	// 게시판 전체 조회
 	public List<BoardResponseDTO> selectList(BoardSearchDTO search){
 		return sqlSession.selectList("boardDAO.getList", search);

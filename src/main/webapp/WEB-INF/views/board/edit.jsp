@@ -15,7 +15,6 @@
     <section class="card">
         <h2 class="card-title">글 수정</h2>
 
-        <%-- TODO: Controller에서 model.addAttribute("board", 수정할 게시글) 으로 넘겨주세요 --%>
         <form action="${ctx}/board/edit" method="post">
             <input type="hidden" name="boardId" value="${board.boardId}">
 			<c:if test="${not empty errorMsg}">

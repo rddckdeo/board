@@ -8,7 +8,6 @@ public interface UserService {
 	
 	// 로그인 메서드
 	public LoginResponseDTO login(LoginRequestDTO data);
-	
 	// 회원가입 메서드
 	public boolean registry(RegisterRequestDTO register);
 	

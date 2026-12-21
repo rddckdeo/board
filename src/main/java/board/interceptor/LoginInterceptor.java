@@ -12,8 +12,7 @@ public class LoginInterceptor implements HandlerInterceptor{
 	public boolean preHandle(
 			HttpServletRequest request, 
 			HttpServletResponse response,
-			Object handler)
-					throws Exception {
+			Object handler) throws Exception {
 		// 1. 세션 가져오기
 		HttpSession session = request.getSession(false);
 		// 2. 세션이 없거나, 로그인 정보가 없을 경우

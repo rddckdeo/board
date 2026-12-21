@@ -43,7 +43,6 @@ public class CommentController {
 	@PostMapping("/write")
 	@ResponseBody
 	public ApiResponse<Void> postComment(@RequestBody CommentRequestDTO dto , HttpSession session){
-		// 세션 정보 불러오기
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
 		dto.setUserId(loginUser.getUserId());
 		dto.setWriter(loginUser.getName());
@@ -52,13 +51,10 @@ public class CommentController {
 			if(result) {
 				return new ApiResponse<>("SUCCESS","게시글 작성이 완료되었습니다.", null);
 			}
-		// 사용자 존재 확인
 		}catch(NoUserException e) {
 			return new ApiResponse<>("FALSE", e.getMessage(), null);
-		// 필수값 기제 확인
 		}catch(InvalidInputException e) {
 			return new ApiResponse<>("FALSE", e.getMessage(), null);
-		// 게시글 존재 여부 확인
 		}catch(BoardNotFoundException e) {	
 			return new ApiResponse<>("FALSE", e.getMessage(), null);
 		}catch(Exception e) {
@@ -73,24 +69,18 @@ public class CommentController {
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
 		dto.setUserId(loginUser.getUserId());
 		try {
-			// 댓글 수정 요청
 			boolean result = commentService.editComment(dto);
 			if(result) {
 				return new ApiResponse<>("SUCCESS", "댓글 수정이 완료되었습니다.", null);
 			}
-		// 사용자 존재 여부 확인
 		}catch(NoUserException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 게시글 존재 여부 확인
 		}catch(BoardNotFoundException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 댓글 존재 여부 확인
 		}catch(CommentNotFoundException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 사용자 댓글 권한 확인
 		}catch(NoPermissionException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 필수값 기제 확인
 		}catch(InvalidInputException e) {
 			return new ApiResponse<>("FALSE", e.getMessage(), null);
 		}catch(Exception e) {
@@ -106,21 +96,16 @@ public class CommentController {
 		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
 		dto.setUserId(loginUser.getUserId());
 		try {
-			// 댓글 삭제 요청
 			boolean result = commentService.deleteComment(dto);
 			if(result) {
 				return new ApiResponse<>("SUCCESS", "댓글 삭제가 완료되었습니다.", null);
 			}
-		// 사용자 존재 여부 확인
 		}catch(NoUserException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 게시글 존재 여부 확인
 		}catch(BoardNotFoundException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 댓글 존재 여부 확인
 		}catch(CommentNotFoundException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		// 사용자 댓글 권한 확인
 		}catch(NoPermissionException e) {
 			return new ApiResponse<>("FAILSE", e.getMessage(), null);
 		}catch(Exception e) {

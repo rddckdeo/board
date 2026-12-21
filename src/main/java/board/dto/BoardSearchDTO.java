@@ -21,6 +21,7 @@ public class BoardSearchDTO {
 	public int getOffset() {
 		return (page - 1) * size;
 	}
+	
 	// 1미만의 페이지수를 방지한 setter
 	public void setPage(int value) {
 		if(value < 1) {

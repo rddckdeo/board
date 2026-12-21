@@ -13,7 +13,6 @@
 
 <main class="container">
 
-    <%-- ===== 게시글 ===== --%>
     <article class="card">
         <h1 class="post-title"><c:out value="${board.title}" /></h1>
 		<c:if test="${not empty errorMsg}">
@@ -45,10 +44,8 @@
         </div>
     </article>
 
-    <%-- ===== 댓글 ===== --%>
     <section class="card">
 	    <h2 class="comment-title">댓글 <span class="count" id="commentCount">0</span></h2>
-		<%-- ===== 댓글 Content ===== --%>
 	    <ul class="comment-list" id="commentList"></ul>
 	    <form id="commentForm" class="comment-form">
 	        <input type="hidden" id="boardId" value="${board.boardId}">
@@ -201,7 +198,6 @@
 				})
 		})
 		
-		// 함수 모음
 		// 댓글 수정 함수
 		function editComment(comment, li){
 			// textarea가 열려있을 경우 return
@@ -297,7 +293,6 @@
 				alert('서버와 통신 중 오류가 발생했습니다.');
 			})
 		}
-		// 페이지가 열리면 한 번 실행
 		loadComments();
 	</script>
 
