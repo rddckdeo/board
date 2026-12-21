@@ -553,6 +553,23 @@ textarea.form-control {
     height: 50px;
 }
 
+/* 주소 입력 (여러 줄 form-row) */
+.form-row + .form-row {
+    margin-top: 8px;
+}
+
+.form-row .postcode-input {
+    flex: 0 0 160px;
+}
+
+.form-row .btn {
+    white-space: nowrap;
+}
+
+.form-control[readonly] {
+    cursor: pointer;
+}
+
 /* =========================================
    검색 / 정렬
 ========================================= */

@@ -73,7 +73,7 @@ public class UserController {
 			model.addAttribute("errorMsg", "회원가입 중 문제가 발생했습니다. 정규식 검사를 다시해주시길 바랍니다.");
 			return "user/register";
 		}
-		// 회원가입 성공
+//		// 회원가입 성공
 		if(userService.registry(register)) {
 			return "redirect:/board/list";
 		}

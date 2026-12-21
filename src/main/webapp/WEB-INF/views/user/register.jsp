@@ -67,10 +67,28 @@
             </div>
 
             <div class="form-group">
-                <label for="address" class="form-label">주소<span class="required">*</span></label>
-                <input type="text" id="address" name="address" class="form-control"
-                       placeholder="주소를 입력하세요" maxlength="100" required>
-            </div>
+			    <label for="postcode" class="form-label">주소<span class="required">*</span></label>
+			
+			    <div class="form-row">
+			        <input type="text" id="postcode" class="form-control postcode-input"
+			               placeholder="우편번호" readonly onclick="kakaoAddressBtn()">
+			        <button type="button" class="btn" onclick="kakaoAddressBtn()">우편번호 찾기</button>
+			    </div>
+			
+			    <div class="form-row">
+			        <input type="text" id="baseAddress" class="form-control"
+			               placeholder="주소" readonly onclick="kakaoAddressBtn()">
+			    </div>
+			
+			    <div class="form-row">
+			        <input type="text" id="detailAddress" class="form-control"
+			               placeholder="상세주소" maxlength="30">
+			        <input type="text" id="extraAddress" class="form-control"
+			               placeholder="참고항목" readonly>
+			    </div>
+			
+			    <input type="hidden" id="address" name="address">
+			</div>
 
             <button type="submit" class="btn btn-primary btn-block">가입하기</button>
         </form>
@@ -82,7 +100,7 @@
 </main>
 
 <%@ include file="/WEB-INF/views/common/footer.jsp" %>
-
+<script src="//t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
 <script>
 	// validation
 	let checkedLoginId = false; 		// 중복확인 ID
@@ -182,6 +200,8 @@
 	}
 	
 	document.getElementById("registerForm").addEventListener("submit", function(e){
+		// 주소 검사
+		setFullAddress();
 		// ID 중복 체크
 		if(checkedLoginId == false){
 			e.preventDefault();
@@ -224,6 +244,68 @@
 	
 	document.getElementById("password").addEventListener("input", checkPassword);
 	document.getElementById("passwordConfirm").addEventListener("input", checkPassword);
+	
+	/* ================== 
+	 카카오 주소 API
+	================== */
+	function kakaoAddressBtn(){
+		new kakao.Postcode({
+			// 검색 결과에서 특정 항목을 클릭했을 경우
+			oncomplete: function(data){
+				const postcode = document.getElementById("postcode");			// 우편번호
+				const baseAddress = document.getElementById("baseAddress");		// 주소
+				const extraAddress = document.getElementById("extraAddress");	// 참고사항
+				
+				if(data.userSelectedType  === "R"){
+					// 도로명
+					baseAddress.value = data.roadAddress;
+					
+					// 참고항목
+					let extra = "";
+					// 법정동 : "동·로·가"로 끝날 때만
+					if(data.bname !== "" && /[동|로|가]$/g.test(data.bname)){
+						extra += data.bname;
+					}
+					// 건물명 : 공동주택일 때만
+					if(data.buildingName !== "" && data.apartment === "Y"){
+						extra += (extra !== "" ? ", " + data.buildingName : data.buildingName);
+					}
+					// 값이 있으면 괄호로 감싸기
+					extraAddress.value = (extra !== "") ? "(" + extra + ")" : "";
+				}else{
+					// 지번
+					baseAddress.value = data.jibunAddress;
+					
+					extraAddress.value = "";
+				}
+				
+				postcode.value = data.zonecode;
+				
+				// 상세주소 커서로 이동
+				document.getElementById("detailAddress").focus();
+			}
+		}).open();
+	}
+	
+	// 우편번호 + 기본주소 + 상세주소 + 참고항목 → hidden address
+	function setFullAddress(){
+	    const postcode = document.getElementById("postcode").value.trim();
+	    const base = document.getElementById("baseAddress").value.trim();
+	    const detail = document.getElementById("detailAddress").value.trim();
+	    const extra = document.getElementById("extraAddress").value.trim();
+	    const address = document.getElementById("address");
+
+	    // 주소 검색을 안 했으면 빈 값 (→ 기존 빈 칸 검사에서 걸림)
+	    if(postcode === "" || base === ""){
+	        address.value = "";
+	        return;
+	    }
+
+	    // 빈 칸은 빼고 띄어쓰기로 연결
+	    const parts = [base, detail, extra].filter(v => v !== "");
+	    address.value = "(" + postcode + ") " + parts.join(" ");
+	}
+	
 </script>
 
 </body>
