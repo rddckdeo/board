@@ -18,6 +18,7 @@ import app.common.exception.PasswordMismatchException;
 import app.common.response.ApiResponse;
 import app.user.dto.LoginRequestDTO;
 import app.user.dto.LoginResponseDTO;
+import app.user.dto.MyPageResponseDTO;
 import app.user.dto.RegisterRequestDTO;
 import app.user.dto.WithdrawRequestDTO;
 import app.user.service.UserService;
@@ -45,6 +46,19 @@ public class UserController {
 	@GetMapping("/delete")
 	public String getWithdraw() {
 		return "/user/withdraw";
+	}
+	
+	@GetMapping("/mypage")
+	public String getMypage(HttpSession session, Model model) {
+		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
+		try {
+			MyPageResponseDTO list = userService.getMypage(loginUser.getUserId());
+			model.addAttribute("user", list);
+			return "/user/mypage";
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+		return "redirect:/board/list";
 	}
 	
 	/* ============ 

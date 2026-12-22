@@ -13,6 +13,7 @@
             <c:choose>
                 <c:when test="${not empty sessionScope.loginUser}">
                     <span class="header-user"><c:out value="${sessionScope.loginUser.name}" />님</span>
+                    <a href="${ctx}/user/mypage" class="btn">나의 정보</a>
                     <a href="${ctx}/user/logout" class="btn">로그아웃</a>
                 </c:when>
                 <c:otherwise>

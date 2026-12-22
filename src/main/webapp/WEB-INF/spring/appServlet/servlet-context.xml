@@ -23,6 +23,7 @@
 	        <mvc:mapping path="/board/delete/**" />
 	        <mvc:mapping path="/comment/**" />
 	        <mvc:mapping path="/user/delete/**" />
+	        <mvc:mapping path="/user/mypage/**" />
 	        <mvc:exclude-mapping path="/comment/list" />
 	        <bean class="app.common.interceptor.LoginInterceptor" />
 	    </mvc:interceptor>

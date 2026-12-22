@@ -32,6 +32,19 @@
 		AND deleted_at IS NULL
 	</select>
 	
+	<select id="getUserInfo" resultType="MyPageResponseDTO">
+		SELECT
+			login_id	,
+			email		,
+			name		,
+			birth		,
+			address		,
+			created_at	
+		FROM USER
+		WHERE user_id = #{userId}
+		AND deleted_at IS NULL
+	</select>
+	
 	<!-- 회원가입 -->
 	<insert id="register">
 		INSERT INTO USER

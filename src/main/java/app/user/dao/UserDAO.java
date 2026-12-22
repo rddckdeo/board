@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import app.user.dto.LoginRequestDTO;
 import app.user.dto.LoginResponseDTO;
+import app.user.dto.MyPageResponseDTO;
 import app.user.dto.RegisterRequestDTO;
 import app.user.dto.WithdrawRequestDTO;
 
@@ -37,6 +38,11 @@ public class UserDAO {
 	// 회원탈퇴
 	public int deleteUser(WithdrawRequestDTO dto) {
 		return sqlSession.update("userDAO.deleteUser", dto);
+	}
+	
+	// 회원 정보 조회 [마이페이지]
+	public MyPageResponseDTO getUserInfo(Long userId) {
+		return sqlSession.selectOne("userDAO.getUserInfo", userId);
 	}
 	
 	// 아이디 중복 확인

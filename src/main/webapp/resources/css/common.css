@@ -680,6 +680,31 @@ textarea.form-control {
 }
 
 /* =========================================
+   마이페이지
+========================================= */
+.info-list {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    margin-bottom: 24px;
+    border-top: 1px solid var(--border);
+}
+
+.info-list dt,
+.info-list dd {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.info-list dt {
+    color: var(--text-sub);
+    font-size: 15px;
+}
+
+.info-list dd {
+    overflow-wrap: anywhere;
+}
+
+/* =========================================
    모바일
 ========================================= */
 @media (max-width: 640px) {

@@ -12,6 +12,7 @@ import app.common.exception.PasswordMismatchException;
 import app.user.dao.UserDAO;
 import app.user.dto.LoginRequestDTO;
 import app.user.dto.LoginResponseDTO;
+import app.user.dto.MyPageResponseDTO;
 import app.user.dto.RegisterRequestDTO;
 import app.user.dto.WithdrawRequestDTO;
 import app.user.service.UserService;
@@ -77,6 +78,15 @@ public class UserServiceImpl implements UserService{
 			return true;
 		}
 		return false;   
+	}
+	
+	public MyPageResponseDTO getMypage(Long userId) {
+		// 회원이 존재하는지 확인하기
+		if(!checkUser(userId)) {
+			throw new NoUserException("존재하지 않는 회원입니다.");
+		}
+		MyPageResponseDTO list = userDao.getUserInfo(userId);
+		return list;
 	}
 	
 	/* ============
