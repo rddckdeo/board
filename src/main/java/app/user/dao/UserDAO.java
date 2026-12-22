@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 import app.user.dto.LoginRequestDTO;
 import app.user.dto.LoginResponseDTO;
 import app.user.dto.RegisterRequestDTO;
+import app.user.dto.WithdrawRequestDTO;
 
 @Repository
 public class UserDAO {
@@ -15,8 +16,12 @@ public class UserDAO {
 	private SqlSessionTemplate sqlSession;
 	
 	// 비밀번호 요청
-	public String getPassword(String loginId) {
-		return sqlSession.selectOne("userDAO.getPassword", loginId);
+	public String getPasswordByLoginId(String loginId) {
+		return sqlSession.selectOne("userDAO.getPasswordByLoginId", loginId);
+	}
+	// 비밀번호 요청
+	public String getPasswordByUserId(Long userId) {
+		return sqlSession.selectOne("userDAO.getPasswordByUserId", userId);
 	}
 	
 	// 로그인
@@ -27,6 +32,11 @@ public class UserDAO {
 	// 회원가입
 	public int register(RegisterRequestDTO register) {
 		return sqlSession.insert("userDAO.register", register);
+	}
+	
+	// 회원탈퇴
+	public int deleteUser(WithdrawRequestDTO dto) {
+		return sqlSession.update("userDAO.deleteUser", dto);
 	}
 	
 	// 아이디 중복 확인

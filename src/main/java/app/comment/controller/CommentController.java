@@ -51,11 +51,9 @@ public class CommentController {
 			if(result) {
 				return new ApiResponse<>("SUCCESS","게시글 작성이 완료되었습니다.", null);
 			}
-		}catch(NoUserException e) {
-			return new ApiResponse<>("FALSE", e.getMessage(), null);
-		}catch(InvalidInputException e) {
-			return new ApiResponse<>("FALSE", e.getMessage(), null);
-		}catch(BoardNotFoundException e) {	
+		}catch(NoUserException 
+				| InvalidInputException 
+				| BoardNotFoundException e) {
 			return new ApiResponse<>("FALSE", e.getMessage(), null);
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -73,21 +71,16 @@ public class CommentController {
 			if(result) {
 				return new ApiResponse<>("SUCCESS", "댓글 수정이 완료되었습니다.", null);
 			}
-		}catch(NoUserException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(BoardNotFoundException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(CommentNotFoundException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(NoPermissionException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(InvalidInputException e) {
-			return new ApiResponse<>("FALSE", e.getMessage(), null);
+		}catch(NoUserException 
+				| BoardNotFoundException 
+				| CommentNotFoundException 
+				| NoPermissionException 
+				| InvalidInputException e) {
+			return new ApiResponse<>("FAIL", e.getMessage(), null);
 		}catch(Exception e) {
 			e.printStackTrace();
 		}
-		return new ApiResponse<>("FAILSE", "서버에 오류가 발생하였습니다.", null);
-		
+		return new ApiResponse<>("FAIL", "서버에 오류가 발생하였습니다.", null);
 	}
 	
 	@PostMapping("/delete")
@@ -100,17 +93,14 @@ public class CommentController {
 			if(result) {
 				return new ApiResponse<>("SUCCESS", "댓글 삭제가 완료되었습니다.", null);
 			}
-		}catch(NoUserException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(BoardNotFoundException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(CommentNotFoundException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
-		}catch(NoPermissionException e) {
-			return new ApiResponse<>("FAILSE", e.getMessage(), null);
+		}catch(NoUserException 
+				| BoardNotFoundException 
+				| CommentNotFoundException 
+				| NoPermissionException e) {
+			return new ApiResponse<>("FAIL", e.getMessage(), null);
 		}catch(Exception e) {
 			e.printStackTrace();
 		}
-		return new ApiResponse<>("FAILSE", "서버에 오류가 발생하였습니다.", null);
+		return new ApiResponse<>("FAIL", "서버에 오류가 발생하였습니다.", null);
 	}
 }

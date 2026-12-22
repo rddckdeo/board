@@ -11,10 +11,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import app.common.exception.InvalidInputException;
+import app.common.exception.NoUserException;
+import app.common.exception.PasswordMismatchException;
 import app.common.response.ApiResponse;
 import app.user.dto.LoginRequestDTO;
 import app.user.dto.LoginResponseDTO;
 import app.user.dto.RegisterRequestDTO;
+import app.user.dto.WithdrawRequestDTO;
 import app.user.service.UserService;
 
 @Controller
@@ -27,7 +31,6 @@ public class UserController {
 	/* ============
 		화면 이동
 	============ */
-	
 	@GetMapping("/login")
 	public String getLogin() {
 		return "/user/login";
@@ -36,6 +39,11 @@ public class UserController {
 	@GetMapping("/register")
 	public String getRegistry() {
 		return "/user/register";	
+	}
+	
+	@GetMapping("/delete")
+	public String getWithdraw() {
+		return "/user/withdraw";
 	}
 	
 	/* ============ 
@@ -63,23 +71,41 @@ public class UserController {
 	// 회원가입 메서드
 	@PostMapping("/register")
 	public String registry(RegisterRequestDTO register, Model model) {
-		// 입력값 검증
-		if(!validation(register)) {
-			model.addAttribute("errorMsg", "회원가입 중 문제가 발생했습니다. 입력 값을 확인해주세요");
+		try {
+			// 회원가입 성공
+			if(userService.registry(register)) {
+				return "redirect:/board/list";
+			}
+		}catch(InvalidInputException e) {
+			model.addAttribute("errorMsg", e.getMessage());
 			return "user/register";
-		}
-		// 정규식 검사
-		if(!regEx(register)) {
-			model.addAttribute("errorMsg", "회원가입 중 문제가 발생했습니다. 정규식 검사를 다시해주시길 바랍니다.");
+		}catch(Exception e) {
+			e.printStackTrace();
+		    model.addAttribute("errorMsg", "회원가입 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
 			return "user/register";
-		}
-//		// 회원가입 성공
-		if(userService.registry(register)) {
-			return "redirect:/board/list";
 		}
 		// 회원가입 실패
-		model.addAttribute("errorMsg", "회원가입 중 문제가 발생했습니다. 잠시후 다시 시도해주시길 바랍니다.");
 		return "user/register";
+	}
+	
+	// 회원탈퇴 메서드
+	@PostMapping("/delete")
+	public String deletionUser(WithdrawRequestDTO dto, HttpSession session, Model model) {
+		LoginResponseDTO loginUser = (LoginResponseDTO)session.getAttribute("loginUser");
+		dto.setUserId(loginUser.getUserId());
+		try {
+			if(userService.deletionUser(dto)) {
+				session.invalidate();
+				return "redirect:/board/list";
+			}
+		}catch(NoUserException | PasswordMismatchException | InvalidInputException e) {
+			model.addAttribute("errorMsg", e.getMessage());
+			return "/user/withdraw";
+		}catch(Exception e) {
+			model.addAttribute("errorMsg", "서버에 오류가 발생하였습니다. 잠시후 다시 시도해주세요");
+			e.printStackTrace();
+		}
+		return "/user/withdraw";
 	}
 	
 	// 중복 아이디 체크 메서드
@@ -101,66 +127,5 @@ public class UserController {
 		}
 		return new ApiResponse<>("SUCCESS","사용 가능한 이메일입니다.", null);
 	}
-	
-	/* ============
-	 * 일반 메서드
-	============ */
-	// 입력값 검증
-	public boolean validation(RegisterRequestDTO register) {
-		// 아이디, 비밀번호, 이름, 생일, 주소, 이메일
-		String loginId = register.getLoginId();
-		String password = register.getPassword();
-		String name = register.getName();
-		String birth = register.getBirth();
-		String address = register.getAddress(); 
-		String email = register.getEmail();
-		
-		// 필수 값 확인
-		if(isEmpty(loginId)
-				|| isEmpty(password) 
-				|| isEmpty(name)
-				|| isEmpty(birth)
-				|| isEmpty(address)
-				|| isEmpty(email)) {
-			return false;
-		}
-		// id 검증
-		if(!userService.checkLoginId(register.getLoginId())) {
-			return false;
-		}
-		// 이메일 검증
-		if(!userService.checkLoginEmail(register.getEmail())) {
-			return false;
-		}
-		return true;
-	}
-	
-	// 정규 표현식
-	public boolean regEx(RegisterRequestDTO register) {
-		// String matches("^[a-zA-Z0-9]{8,20}")
-		// 아이디 정규식 확인 : 영어 및 숫자 사용 가능, 최소 8글자 최대 20글자
-		if(!register.getLoginId().matches("^[a-zA-Z0-9]{8,20}")) {
-			return false;
-		}
-		// 비밀번호 정규식 확인
-		// - (?=.[A-Za-z]) : 영문 1개 이상
-		// - (?=.*\\d) : 숫자 1개 이상
-		// - (?=.*[^A-Za-z0-9]) : 영문,숫자가 아닌 문자 (특수문자)
-		// - [!~~]{8,64} : 키보드 영문 자판 문자 8~64자
-		if(!register.getPassword().matches("^(?=.*[A-Za-z])(?=.*\\d)(?=.*[^A-Za-z0-9])[!-~]{8,64}$")) {
-			return false;
-		}
-		// 이메일 정규식 패턴 확인
-		if(!register.getEmail().matches("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
-			return false;
-		}
-		return true;
-	}
-	
-	// 비어있는 값 검증
-	private boolean isEmpty(String value) {
-		return value == null || value.isBlank();
-	}
-	
 	
 }

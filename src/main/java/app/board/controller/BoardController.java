@@ -107,9 +107,7 @@ public class BoardController {
 			if(boardService.createBoard(board)) {
 				return "redirect:/board/list";
 			}
-		}catch(NoUserException e) {
-			return "/board/write";
-		}catch(InvalidInputException e) {
+		}catch(NoUserException | InvalidInputException e) {
 			return "/board/write";
 		}catch(Exception e) {
 			e.printStackTrace();
@@ -126,22 +124,16 @@ public class BoardController {
 			if(result) {
 				return "redirect:/board/list";
 			}
-		}catch(NoUserException e) {
-			redirect.addFlashAttribute("errorMsg","작성자 정보가 일치하지 않습니다.");
+		}catch(NoUserException | NoPermissionException | InvalidInputException e) {
+			redirect.addFlashAttribute("errorMsg", e.getMessage());
 			return "redirect:/board/detail?boardId=" + board.getBoardId();
 		}catch(BoardNotFoundException e) {
-			redirect.addFlashAttribute("errorMsg","게시글이 존재하지 않습니다.");
+			redirect.addFlashAttribute("errorMsg",e.getMessage());
 			return "redirect:/board/list";
-		}catch(NoPermissionException e) {
-			redirect.addFlashAttribute("errorMsg", e.getMessage());
-			return "redirect:/board/detail?boardId=" + board.getBoardId();
-		}catch(InvalidInputException e) {
-			redirect.addFlashAttribute("errorMsg", e.getMessage());
-			return "redirect:/board/detail?boardId=" + board.getBoardId();
 		}catch(Exception e) {
 			e.printStackTrace();
+			redirect.addFlashAttribute("errorMsg","게시글 수정에 실패하였습니다.");
 		}
-		redirect.addFlashAttribute("errorMsg","게시글 수정에 실패하였습니다.");
 		return "redirect:/board/detail?boardId=" + board.getBoardId();
 	}
 	
@@ -153,19 +145,16 @@ public class BoardController {
 			if(result) {
 				return "redirect:/board/list";
 			}
-		}catch(NoUserException e) {
+		}catch(NoUserException | NoPermissionException e) {
 			redirect.addFlashAttribute("errorMsg", e.getMessage());
 			return "redirect:/board/detail?boardId=" + boardId;
 		}catch(BoardNotFoundException e) {
 			redirect.addFlashAttribute("errorMsg", e.getMessage());
 			return "redirect:/board/list";
-		}catch(NoPermissionException e) {
-			redirect.addFlashAttribute("errorMsg", e.getMessage());
-			return "redirect:/board/detail?boardId=" + boardId;
 		}catch(Exception e) {
 			e.printStackTrace();
+			redirect.addFlashAttribute("errorMsg","게시글 삭제에 실패하였습니다.");
 		}
-		redirect.addFlashAttribute("errorMsg","게시글 삭제에 실패하였습니다.");
 		return "redirect:/board/detail?boardId=" + boardId;
 	}
 	

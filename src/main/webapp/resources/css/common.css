@@ -539,6 +539,21 @@ textarea.form-control {
     border: 1px solid #fecaca;
 }
 
+/* 회원탈퇴 안내 */
+.withdraw-notice ul {
+    margin: 10px 0 0;
+    padding-left: 20px;
+    list-style: disc;
+}
+
+.withdraw-notice li {
+    padding-left: 4px;
+}
+
+.withdraw-notice li + li {
+    margin-top: 6px;
+}
+
 /* =========================================
    푸터
 ========================================= */
@@ -547,6 +562,19 @@ textarea.form-control {
     color: var(--text-sub);
     font-size: 13px;
     padding: 24px 0 40px;
+}
+
+.footer-links {
+    margin-bottom: 8px;
+}
+
+.footer-links a {
+    color: var(--text-sub);
+    text-decoration: underline;
+}
+
+.footer-links a:hover {
+    color: var(--danger);
 }
 
 .form-row .btn {
@@ -681,12 +709,4 @@ textarea.form-control {
         flex-direction: column;
         align-items: stretch;
     }
-    .board-toolbar {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .search-box {
-        max-width: none;
-    }
-}
+    .board-toolbar
