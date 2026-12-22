@@ -30,6 +30,9 @@ public class CommentServiceImpl implements CommentService{
 	
 	// 댓글 조회
 	public List<CommentResponseDTO> getCommentList(Long boardId) {
+		if(!boardService.checkBoard(boardId)) {
+			throw new BoardNotFoundException("게시글이 없거나 삭제된 게시글입니다.");
+		}
 		return commentDao.selectCommentList(boardId);
 	}
 	
@@ -60,7 +63,7 @@ public class CommentServiceImpl implements CommentService{
 			throw new InvalidInputException("내용을 작성해주세요");
 		}
 		if(!boardService.checkBoard(dto.getBoardId())) {
-			throw new BoardNotFoundException("존재하지 않는 게시글입니다.");
+			throw new BoardNotFoundException("게시글이 없거나 삭제된 게시글입니다.");
 		}
 		if(!checkComment(dto.getCommentId())) {
 			throw new CommentNotFoundException("존재하지 않는 댓글입니다.");
@@ -81,7 +84,7 @@ public class CommentServiceImpl implements CommentService{
 			throw new NoUserException("존재하지 않는 사용자입니다.");
 		}
 		if(!boardService.checkBoard(dto.getBoardId())) {
-			throw new BoardNotFoundException("존재하지 않는 게시글입니다.");
+			throw new BoardNotFoundException("게시글이 없거나 삭제된 게시글입니다.");
 		}
 		if(!checkComment(dto.getCommentId())) {
 			throw new CommentNotFoundException("존재하지 않는 댓글입니다.");

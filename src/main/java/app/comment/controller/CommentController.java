@@ -36,8 +36,15 @@ public class CommentController {
 	@GetMapping("/list")
 	@ResponseBody
 	public ApiResponse<List<CommentResponseDTO>> getCommentList(@RequestParam("boardId") Long boardId){
-		List<CommentResponseDTO> list = commentService.getCommentList(boardId);
-		return new ApiResponse<>("SUCCESS", "ok", list);
+		try {
+			List<CommentResponseDTO> list = commentService.getCommentList(boardId);
+			return new ApiResponse<>("SUCCESS", "ok", list);
+		}catch(BoardNotFoundException e) {
+			return new ApiResponse<>("FAIL", e.getMessage(), null);
+		}catch(Exception e) {
+			e.printStackTrace();
+		}
+		return new ApiResponse<>("FAIL", "서버에 문제가 발생하였습니다.", null); 
 	}
 	
 	@PostMapping("/write")

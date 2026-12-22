@@ -1,5 +1,6 @@
 package app.user.controller;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,11 +52,13 @@ public class UserController {
 	============ */
 	// 로그인 메서드
 	@PostMapping("/login")
-	public String Login(HttpSession session, LoginRequestDTO data, Model model) {
+	public String Login(HttpSession session,HttpServletRequest request, LoginRequestDTO data, Model model) {
 		LoginResponseDTO result = userService.login(data);
 		if(result != null) {
-			 session.setAttribute("loginUser", result);
-			 return "redirect:/board/list";
+			// 세션 발급 [ 세션 고정 공격 방지 ]
+			request.changeSessionId();
+			session.setAttribute("loginUser", result);
+			return "redirect:/board/list";
 		}
 		model.addAttribute("errorMsg", "아이디, 비밀번호를 확인해주세요");
 		return "user/login";
