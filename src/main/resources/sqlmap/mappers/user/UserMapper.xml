@@ -62,7 +62,6 @@
 	<select id="checkLoginEmail" resultType="int">
 		SELECT COUNT(email) FROM USER
 		WHERE email = #{email}
-		AND deleted_at IS NULL
 	</select>
 	
 	<!-- 사용자 존재 검사 -->

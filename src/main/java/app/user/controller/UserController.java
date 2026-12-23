@@ -130,7 +130,7 @@ public class UserController {
 	@GetMapping("/checkLoginId")
 	public ApiResponse<Void> checkLoginId(@RequestParam("loginId") String loginId) {
 		if(!userService.checkLoginId(loginId)) {
-			return new ApiResponse<>("FAILS", "이미 사용 중인 아이디입니다.", null);
+			return new ApiResponse<>("FAIL", "이미 사용 중인 아이디입니다.", null);
 		}
 		return new ApiResponse<>("SUCCESS", "사용 가능한 아이디입니다.", null);
 	}
@@ -140,7 +140,7 @@ public class UserController {
 	@GetMapping("/checkLoginEmail")
 	public ApiResponse<Void> checkLoginEmail(@RequestParam("email") String email) {
 		if(!userService.checkLoginEmail(email)) {
-			return new ApiResponse<>("FAILS", "이미 사용 중인 이메일이 있습니다.", null);
+			return new ApiResponse<>("FAIL", "이미 사용 중인 이메일이 있습니다.", null);
 		}
 		return new ApiResponse<>("SUCCESS","사용 가능한 이메일입니다.", null);
 	}

@@ -132,9 +132,11 @@
 				if(result.code == "SUCCESS"){
 					checkedLoginId = true;
 					loginIdMsg.textContent= "사용 가능한 아이디입니다.";
+					loginIdMsg.className = "msg-success";
 				}else{
 					checkedLoginId = false;
 					loginIdMsg.textContent = "중복된 아이디입니다.";
+					loginIdMsg.className = "msg-error";
 				}
 			})
 	       .catch(e => {
@@ -165,9 +167,11 @@
 				if(result.code == "SUCCESS"){
 					checkedLoginEmail = true;
 					loginEmailMsg.textContent = "사용 가능한 이메일입니다.";
+					loginEmailMsg.className = "msg-success";
 				}else{
 					checkedLoginEmail = false;
 					loginEmailMsg.textContent = "중복된 이메일입니다.";
+					loginEmailMsg.className = "msg-error";
 				}
 			})
 			.catch(e => {

@@ -707,6 +707,7 @@ textarea.form-control {
 /* =========================================
    모바일
 ========================================= */
+
 @media (max-width: 640px) {
     .card {
         padding: 22px 18px;
@@ -734,4 +735,15 @@ textarea.form-control {
         flex-direction: column;
         align-items: stretch;
     }
-    .board-toolbar
+
+    .board-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+}
+
+.msg-success { color: #2e7d32; }
+.msg-error { color: #d32f2f; }
+
+    
