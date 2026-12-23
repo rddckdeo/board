@@ -15,4 +15,5 @@ public class RegisterRequestDTO {
 	private String email;
 	private String birth;
 	private String address;
+	
 }
